@@ -6,6 +6,19 @@
 <title>MYFIN | Rewards & Finance</title>
 
 <style>
+.checkin-row{display:flex;gap:10px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.checkin-day{min-width:78px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 8px;text-align:center;color:var(--muted);font-size:12px}
+.checkin-day b{display:block;font-size:20px;color:#fff;margin-bottom:6px}
+.checkin-day.today{border-color:#8b5cf6;color:#fff}
+.checkin-day.done{background:#1b3d65;color:#25d69a}
+
+.home-top{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:22px;padding:22px;margin-bottom:18px}
+.home-top small{font-size:12px;letter-spacing:2px;opacity:.85}
+.home-bal{font-size:40px;font-weight:bold;margin-top:8px}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.quick-btn{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 6px;color:#fff;font-weight:bold;font-size:13px;text-align:center}
+.quick-btn span{display:block;font-size:24px;margin-bottom:6px}
+
 .hero{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:24px;padding:24px;margin:16px}
 .hero-label{font-size:12px;letter-spacing:2px;opacity:.8}
 .hero-points{font-size:44px;margin:6px 0}
@@ -190,25 +203,45 @@ button{cursor:pointer}
       </div>
       <button class="secondary-btn" id="logoutButton" onclick="logoutUser()">Log out</button>
     </div>
+ 
+<div class="home-top">
+  <small>BALANCE</small>
+<div class="home-bal" id="homeBal">0 points</div>
+
+</div>
+
+<div class="quick-row">
+  <button class="quick-btn" onclick="demoNotice('Mine')"><span>⛏️</span>Mine</button>
+  <button class="quick-btn" onclick="demoNotice('Withdraw')"><span>↗️</span>Withdraw</button>
+  <button class="quick-btn" onclick="showDailyTasks()"><span>✅</span>Tasks</button>
+  <button class="quick-btn" onclick="demoNotice('Refer')"><span>👥</span>Refer</button>
+</div>
+
+  <h3 class="section-title">🔥 Daily Check-In</h3>
+<div class="checkin-row" id="checkinRow"></div>
+<button class="primary-btn" id="checkinBtn" style="width:100%;margin-bottom:18px" onclick="doCheckIn()">Check In Now</button>
+
+
 
     <!-- BALANCE CARD -->
     <div class="balance-card">
       <div class="balance-label">TOTAL POINTS</div>
       <div class="balance-amount">₦0.00</div>
       <div class="balance-footer">
-        <span>MYFIN Personal Wallet</span>
+        <span>Bronze level </span>
         <span>● Account Overview</span>
       </div>
     </div>
 
     <!-- WALLET -->
-    <div class="wallet-section">
+  <div class="wallet-section hidden">
+
 
       <div class="wallet-header">
         <div>
           <div class="wallet-label">MYFIN WALLET</div>
           <h3 style="color:white;margin-top:6px;">Wallet Overview</h3>
-        </div><div class="wallet-card hidden">
+        </div>
         <span style="color:#25d69a;">● Active</span>
       </div>
 
@@ -267,11 +300,8 @@ button{cursor:pointer}
       </div>
     </div>
 
-<div class="hero">
-  <p class="hero-label">TOTAL POINTS</p>
-  <h1 class="hero-points">0</h1>
-  <p class="hero-level">Bronze level</p>
-</div>
+
+
 
 
     <!-- EARNINGS OVERVIEW -->
@@ -293,7 +323,8 @@ button{cursor:pointer}
         <strong>Deposit Money</strong>
         <span>Add funds to your wallet</span>
       </button>
-     <button class="action-card" showKeys()">
+     <button <button class="action-card" onclick="demoNotice('Withdraw')">
+
 
         <div class="action-icon">↗</div>
         <strong>Withdraw</strong>
@@ -365,6 +396,9 @@ button{cursor:pointer}
       withdrawals do not move real money, and no payment
       provider or banking service is connected.
     </p>
+
+</div>
+
 
   </main>
   <nav class="bottom-nav">
@@ -1147,7 +1181,7 @@ function renderWallet() {
   const withdrawals = document.getElementById('walletWithdrawals');
   const history = document.getElementById('walletTransactions');
 
-  if (balance) balance.textContent = formatWalletMoney(data.balance);
+  if (balance) balance.textContent = Number(localStorage.getItem('myfinLifetimeRewards') || 0).toLocaleString('en-NG') + ' pts';
   if (deposits) deposits.textContent = formatWalletMoney(data.deposits);
   if (withdrawals) withdrawals.textContent = formatWalletMoney(data.withdrawals);
 
