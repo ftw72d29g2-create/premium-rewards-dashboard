@@ -404,7 +404,7 @@ button{cursor:pointer}
   </main>
   <nav class="bottom-nav">
   <button class="nav-item active" onclick="goHome()"><span>🏠</span>Home</button>
-  <button class="nav-item" onclick="goAbout()"><span>ℹ️</span>About</button>
+  <button class="nav-item" onclick="goAbout()"><span>ℹ️</span>About</button><button class="nav-item" onclick="showUpgrade()"><span>🚀</span>Upgrade</button>
   <button class="nav-item" onclick="goProfile()"><span>👤</span>Profile</button>
 </nav>
 
@@ -576,6 +576,25 @@ button{cursor:pointer}
 
     <p class="notice">These are demonstration rewards only. They are not real money and cannot be deposited or withdrawn.</p>
 
+  </main>
+</section>
+<!-- UPGRADE SCREEN -->
+<section id="upgradeScreen" class="hidden">
+  <header class="dashboard-header">
+    <div class="brand">MY<span>FIN</span></div>
+    <button class="secondary-btn" onclick="closeUpgrade()">Back</button>
+  </header>
+  <main class="dashboard-main">
+    <h2>Upgrade Your Plan 🚀</h2>
+    <p style="color:#91a5c5;margin:12px 0 8px">Your points: <strong id="upgradePoints">0 points</strong></p>
+    <p style="color:#91a5c5;margin-bottom:22px">Pick a plan. Higher plans will earn bigger rewards later.</p>
+    <div class="earning-grid">
+      <div class="earning-card"><div class="earning-icon">🥉</div><h4>Basic</h4><p>Free plan for everyone.</p><div class="earning-reward">Free</div><button class="primary-btn" id="planBtn-basic" disabled>Free plan</button></div>
+      <div class="earning-card"><div class="earning-icon">🥈</div><h4>Silver</h4><p>Faster check-in rewards.</p><div class="earning-reward">1,000 points</div><button class="primary-btn" id="planBtn-silver" onclick="buyPlan('silver')">Upgrade</button></div>
+      <div class="earning-card"><div class="earning-icon">🥇</div><h4>Gold</h4><p>Bigger rewards and faster mining.</p><div class="earning-reward">3,000 points</div><button class="primary-btn" id="planBtn-gold" onclick="buyPlan('gold')">Upgrade</button></div>
+      <div class="earning-card"><div class="earning-icon">💎</div><h4>Diamond</h4><p>The best rewards in MYFIN.</p><div class="earning-reward">7,000 points</div><button class="primary-btn" id="planBtn-diamond" onclick="buyPlan('diamond')">Upgrade</button></div>
+    </div>
+    <p class="notice">Plans are bought with practice points only. No real money is involved.</p>
   </main>
 </section>
 
@@ -1292,6 +1311,52 @@ function confirmWalletTransaction() {
       ? 'Demo deposit recorded successfully!'
       : 'Demo withdrawal recorded successfully!'
   );
+}
+/* UPGRADE PLANS */
+const upgradePlans = [
+  { id: 'basic', name: 'Basic', price: 0 },
+  { id: 'silver', name: 'Silver', price: 1000 },
+  { id: 'gold', name: 'Gold', price: 3000 },
+  { id: 'diamond', name: 'Diamond', price: 7000 }
+];
+
+function showUpgrade() {
+  dashboard.classList.add('hidden');
+  document.getElementById('upgradeScreen').classList.remove('hidden');
+  renderUpgrade();
+  window.scrollTo(0, 0);
+}
+
+function closeUpgrade() {
+  document.getElementById('upgradeScreen').classList.add('hidden');
+  showDashboard();
+}
+
+function renderUpgrade() {
+  const points = Number(localStorage.getItem('myfinLifetimeRewards') || 0);
+  const current = localStorage.getItem('myfinPlan') || 'basic';
+  document.getElementById('upgradePoints').textContent = points.toLocaleString('en-NG') + ' points';
+  upgradePlans.forEach(function (plan) {
+    const btn = document.getElementById('planBtn-' + plan.id);
+    if (!btn || plan.id === 'basic') return;
+    btn.textContent = current === plan.id ? 'Current plan ✓' : 'Upgrade';
+    btn.disabled = current === plan.id;
+  });
+}
+
+function buyPlan(id) {
+  const plan = upgradePlans.find(function (p) { return p.id === id; });
+  const points = Number(localStorage.getItem('myfinLifetimeRewards') || 0);
+  if (!plan) return;
+  if (points < plan.price) {
+    alert('Not enough points yet. You need ' + plan.price.toLocaleString('en-NG') + ' points.');
+    return;
+  }
+  localStorage.setItem('myfinLifetimeRewards', points - plan.price);
+  localStorage.setItem('myfinPlan', id);
+  renderUpgrade();
+  renderHomeBalance();
+  alert('You are now on the ' + plan.name + ' plan!');
 }
 
 
