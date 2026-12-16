@@ -6,6 +6,11 @@
 <title>MYFIN | Rewards & Finance</title>
 
 <style>
+.hero{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:24px;padding:24px;margin:16px}
+.hero-label{font-size:12px;letter-spacing:2px;opacity:.8}
+.hero-points{font-size:44px;margin:6px 0}
+.hero-level{font-size:14px;opacity:.9}
+
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#080e1c;--panel:#101c31;--blue:#258cff;--cyan:#55b6ff;--text:#fff;--muted:#91a5c5;--border:#203653}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
@@ -188,7 +193,7 @@ button{cursor:pointer}
 
     <!-- BALANCE CARD -->
     <div class="balance-card">
-      <div class="balance-label">AVAILABLE BALANCE</div>
+      <div class="balance-label">TOTAL POINTS</div>
       <div class="balance-amount">₦0.00</div>
       <div class="balance-footer">
         <span>MYFIN Personal Wallet</span>
@@ -216,7 +221,7 @@ button{cursor:pointer}
       <div class="stats-grid" style="margin-top:18px;">
         <div class="wallet-stat">
           <small>Total Deposits</small>
-          <strong id="walletDeposits">₦0.00</strong>
+          <strong id="walletDeposits">0.</strong>
         </div>
         <div class="wallet-stat">
           <small>Total Withdrawals</small>
@@ -261,6 +266,13 @@ button{cursor:pointer}
 
       </div>
     </div>
+
+<div class="hero">
+  <p class="hero-label">TOTAL POINTS</p>
+  <h1 class="hero-points">0</h1>
+  <p class="hero-level">Bronze level</p>
+</div>
+
 
     <!-- EARNINGS OVERVIEW -->
     <h3 class="section-title">Earnings Overview</h3>
@@ -337,7 +349,7 @@ button{cursor:pointer}
         </div>
 
       </div>
-    </div>
+    </div>st
 
     <!-- RECENT ACTIVITY -->
     <h3 class="section-title">Recent Activity</h3>
