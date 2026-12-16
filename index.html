@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MYFIN | Rewards & Finance</title>
 
-<style>
+<style>.settings-card{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+.settings-col{flex-direction:column;align-items:stretch}
+.settings-col label{font-size:13px;color:var(--muted)}
+.settings-col input{padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+.settings-avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#1b3d65;color:var(--cyan);font-size:24px;font-weight:bold;flex-shrink:0}
+.settings-card small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+:root[data-theme="light"]{--bg:#eef2f9;--panel:#ffffff;--text:#0b1527;--muted:#5b6b85;--border:#d5deec}
+:root[data-theme="light"] .earning-card,:root[data-theme="light"] .action-card,:root[data-theme="light"] .activity-card,:root[data-theme="light"] .quick-btn,:root[data-theme="light"] .checkin-day{background:#fff;color:#0b1527}
+:root[data-theme="light"] .checkin-day b,:root[data-theme="light"] .checkin-day.today,:root[data-theme="light"] .secondary-btn{color:#0b1527}
+:root[data-theme="light"] .checkin-day.done{background:#dff5ec;color:#128a5b}
+:root[data-theme="light"] .bottom-nav{background:#fff}
+
 .checkin-row{display:flex;gap:10px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
 .checkin-day{min-width:78px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 8px;text-align:center;color:var(--muted);font-size:12px}
 .checkin-day b{display:block;font-size:20px;color:#fff;margin-bottom:6px}
@@ -598,6 +609,35 @@ button{cursor:pointer}
   </main>
 </section>
 
+<!-- SETTINGS SCREEN -->
+<section id="settingsScreen" class="hidden">
+  <header class="dashboard-header">
+    <div class="brand">MY<span>FIN</span></div>
+    <button class="secondary-btn" onclick="closeSettings()">Back</button>
+  </header>
+  <main class="dashboard-main">
+    <h2>Profile &amp; Settings ⚙️</h2>
+    <p style="color:var(--muted);margin:10px 0 22px">Change your name and how the app looks.</p>
+
+    <div class="settings-card" style="justify-content:flex-start">
+      <div class="settings-avatar" id="settingsAvatar">G</div>
+      <div><strong id="settingsName">Guest</strong><small id="settingsEmail">Not logged in</small></div>
+    </div>
+
+    <div class="settings-card settings-col">
+      <label for="settingsNameInput">Username / Display Name</label>
+      <input type="text" id="settingsNameInput" maxlength="30">
+      <button class="primary-btn" onclick="saveUsername()">Save name</button>
+    </div>
+
+    <div class="settings-card">
+      <div><strong>App theme</strong><small>Tap to switch dark or light</small></div>
+      <button class="primary-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
+
+    <button class="secondary-btn" style="width:100%;margin-top:6px" onclick="logoutUser()">Log out</button>
+  </main>
+</section>
 
 <!-- MYFIN JAVASCRIPT -->
 <script>
@@ -629,7 +669,8 @@ function showLanding() {
 }
 function goHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function goAbout() { }
-function goProfile() { showProfile(); }
+function goProfile() { showSettings(); }
+ { showProfile(); }
 
 function showProfile() {
   dashboard.classList.add('hidden');
@@ -714,7 +755,8 @@ function showDashboard() {
   landing.classList.add('hidden');
   login.classList.add('hidden');
   dashboard.classList.remove('hidden');
-  renderWallet();
+  renderWallet();applySettings();
+
   renderEarningsOverview();
   window.scrollTo(0, 0);
 }
@@ -1359,11 +1401,77 @@ function buyPlan(id) {
   alert('You are now on the ' + plan.name + ' plan!');
 }
 
+/* PROFILE & SETTINGS */
+function currentName() {
+  const saved = localStorage.getItem('myfinUsername');
+  if (saved) return saved;
+  return document.getElementById('welcomeName').textContent
+    .replace('Welcome, ', '').replace(' 👋', '').trim() || 'Guest';
+}
+
+function applyName(name) {
+  document.getElementById('welcomeName').textContent = 'Welcome, ' + name + ' 👋';
+  document.getElementById('userInitial').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('settingsAvatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('settingsName').textContent = name;
+}
+
+function applyTheme() {
+  const theme = localStorage.getItem('myfinTheme') || 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+}
+
+function toggleTheme() {
+  const next = localStorage.getItem('myfinTheme') === 'light' ? 'dark' : 'light';
+  localStorage.setItem('myfinTheme', next);
+  applyTheme();
+}
+
+function applySettings() {
+  applyTheme();
+  const saved = localStorage.getItem('myfinUsername');
+  if (saved) applyName(saved);
+}
+
+function saveUsername() {
+  const name = document.getElementById('settingsNameInput').value.trim();
+  if (!name) { alert('Please type a name first.'); return; }
+  localStorage.setItem('myfinUsername', name);
+  applyName(name);
+  alert('Name saved!');
+}
+
+async function showSettings() {
+  dashboard.classList.add('hidden');
+  document.getElementById('settingsScreen').classList.remove('hidden');
+  const name = currentName();
+  applyName(name);
+  document.getElementById('settingsNameInput').value = name;
+  applyTheme();
+
+  let email = 'Not logged in (preview)';
+  if (myfinSupabase) {
+    try {
+      const { data } = await myfinSupabase.auth.getSession();
+      if (data.session && data.session.user) email = data.session.user.email;
+    } catch (error) { }
+  }
+  document.getElementById('settingsEmail').textContent = email;
+  window.scrollTo(0, 0);
+}
+
+function closeSettings() {
+  document.getElementById('settingsScreen').classList.add('hidden');
+  showDashboard();
+}
 
 /* RUN ON PAGE LOAD */
 renderDailyTasks();
 renderWallet();
-</script>
+</script>applySettings();
+
 </body>
 </html>
 
