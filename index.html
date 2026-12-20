@@ -670,7 +670,7 @@ function showLanding() {
 function goHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function goAbout() { }
 function goProfile() { showSettings(); }
- { showProfile(); }
+
 
 function showProfile() {
   dashboard.classList.add('hidden');
@@ -755,7 +755,8 @@ function showDashboard() {
   landing.classList.add('hidden');
   login.classList.add('hidden');
   dashboard.classList.remove('hidden');
-  renderWallet();applySettings();
+  renderWallet();applySettings();renderCheckin();renderHomeBalance();
+
 
   renderEarningsOverview();
   window.scrollTo(0, 0);
@@ -1466,11 +1467,74 @@ function closeSettings() {
   document.getElementById('settingsScreen').classList.add('hidden');
   showDashboard();
 }
+/* DAILY CHECK-IN */
+const checkinRewards = [100, 150, 200, 250, 300, 400, 500];
+
+function todayString() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function yesterdayString() {
+  return new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+}
+
+function getCheckin() {
+  const saved = JSON.parse(localStorage.getItem('myfinCheckin') || '{}');
+  let streak = Number(saved.streak) || 0;
+  const last = saved.last || '';
+  // lost the streak if we skipped a day, or finished all 7 days
+  if (last !== todayString() && (last !== yesterdayString() || streak >= 7)) streak = 0;
+  return { last: last, streak: streak };
+}
+
+function renderCheckin() {
+  const data = getCheckin();
+  const doneToday = data.last === todayString();
+  const row = document.getElementById('checkinRow');
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    let cls = 'checkin-day';
+    if (i < data.streak) cls += ' done';
+    else if (i === data.streak && !doneToday) cls += ' today';
+    html += '<div class="' + cls + '"><b>' + (i < data.streak ? '✓' : '+' + checkinRewards[i]) +
+            '</b>Day ' + (i + 1) + '</div>';
+  }
+  row.innerHTML = html;
+  const btn = document.getElementById('checkinBtn');
+  btn.disabled = doneToday;
+  btn.textContent = doneToday ? 'Checked in today ✓' : 'Check In Now';
+}
+
+function doCheckIn() {
+  const data = getCheckin();
+  if (data.last === todayString()) return;
+  const reward = checkinRewards[data.streak];
+  recordMyfinReward(reward);
+  localStorage.setItem('myfinCheckin', JSON.stringify({ last: todayString(), streak: data.streak + 1 }));
+  renderCheckin();
+  renderHomeBalance();
+  alert('Check-in complete! You earned ' + reward + ' points 🎉');
+}
+
+/* HOME BALANCE */
+function renderHomeBalance() {
+  const points = Number(localStorage.getItem('myfinLifetimeRewards') || 0);
+  document.getElementById('homeBal').textContent = points.toLocaleString('en-NG') + ' points';
+}
+
 
 /* RUN ON PAGE LOAD */
 renderDailyTasks();
 renderWallet();
-</script>applySettings();
+renderCheckin();
+renderHomeBalance();
+applySettings();
+
+</script>
+
+
+</script>
+renderWallet();
 
 </body>
 </html>
