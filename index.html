@@ -209,7 +209,10 @@ button{cursor:pointer}
 
     <div class="welcome-row">
       <div>
-        <h2 id="welcomeName">Welcome, User 👋</h2>
+      <p id="greetingTime" style="color:var(--muted);font-size:14px">Good morning,</p>
+<h2 id="greetingName" style="font-family:Georgia,serif;font-size:30px">Guest</h2>
+<h2 id="welcomeName" class="hidden">Welcome, User 👋</h2>
+
         <p>Here's an overview of your earning activity.</p>
       </div>
       <button class="secondary-btn" id="logoutButton" onclick="logoutUser()">Log out</button>
@@ -223,7 +226,7 @@ button{cursor:pointer}
 
 <div class="quick-row">
   <button class="quick-btn" onclick="demoNotice('Mine')"><span>⛏️</span>Mine</button>
-  <button class="quick-btn" onclick="demoNotice('Withdraw')"><span>↗️</span>Withdraw</button>
+  <button class="quick-btn" onclick="showKeys() ('Withdraw')"><span>↗️</span>Withdraw</button>
   <button class="quick-btn" onclick="showDailyTasks()"><span>✅</span>Tasks</button>
   <button class="quick-btn" onclick="demoNotice('Refer')"><span>👥</span>Refer</button>
 </div>
@@ -1521,6 +1524,19 @@ function renderHomeBalance() {
   const points = Number(localStorage.getItem('myfinLifetimeRewards') || 0);
   document.getElementById('homeBal').textContent = points.toLocaleString('en-NG') + ' points';
 }
+function renderGreeting() {
+  const hour = new Date().getHours();
+  const part = hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,';
+  const first = currentName().split(' ')[0] || 'Guest';
+  document.getElementById('greetingTime').textContent = part;
+  document.getElementById('greetingName').textContent = first;
+}
+
+const originalShowDashboard = showDashboard;
+showDashboard = function () {
+  originalShowDashboard();
+  renderGreeting();
+};
 
 
 /* RUN ON PAGE LOAD */
@@ -1529,12 +1545,21 @@ renderWallet();
 renderCheckin();
 renderHomeBalance();
 applySettings();
+function showKeys() {
+  dashboard.classList.add('hidden');
+  document.getElementById('purchaseScreen').classList.add('hidden');
+  document.getElementById('keysScreen').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function closeKeys() {
+  document.getElementById('keysScreen').classList.add('hidden');
+  showDashboard();
+}
+
+document.querySelector('.quick-row .quick-btn:nth-child(2)').onclick = showKeys;
 
 </script>
-
-
-</script>
-renderWallet();
 
 </body>
 </html>
