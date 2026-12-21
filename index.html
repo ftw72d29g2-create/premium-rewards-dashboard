@@ -225,7 +225,7 @@ button{cursor:pointer}
 </div>
 
 <div class="quick-row">
-  <button class="quick-btn" onclick="demoNotice('Mine')"><span>⛏️</span>Mine</button>
+  <button class="quick-btn" onclick="mineNow()('Mine')"><span>⛏️</span>Mine</button>
   <button class="quick-btn" onclick="showKeys() ('Withdraw')"><span>↗️</span>Withdraw</button>
   <button class="quick-btn" onclick="showDailyTasks()"><span>✅</span>Tasks</button>
   <button class="quick-btn" onclick="demoNotice('Refer')"><span>👥</span>Refer</button>
@@ -1515,10 +1515,12 @@ function doCheckIn() {
   const reward = checkinRewards[data.streak];
   recordMyfinReward(reward);
   localStorage.setItem('myfinCheckin', JSON.stringify({ last: todayString(), streak: data.streak + 1 }));
-  renderCheckin();
-  renderHomeBalance();addMessage('🔥', 'Daily check-in: you earned ' + reward + ' points.');
+    renderCheckin();
+  renderHomeBalance();
+  addMessage('🔥', 'Daily check-in: you earned ' + reward + ' points.');
   alert('Check-in complete! You earned ' + reward + ' points 🎉');
 }
+
 
 /* HOME BALANCE */
 function renderHomeBalance() {
@@ -1598,6 +1600,10 @@ function closeKeys() {
 }
 
 document.querySelector('.quick-row .quick-btn:nth-child(2)').onclick = showKeys;
+document.querySelector('.quick-row .quick-btn:nth-child(1)').onclick = mineNow;
+
+</script>
+
 
 </script>
 
