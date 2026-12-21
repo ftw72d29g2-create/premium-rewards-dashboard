@@ -637,6 +637,10 @@ button{cursor:pointer}
       <div><strong>App theme</strong><small>Tap to switch dark or light</small></div>
       <button class="primary-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
     </div>
+<div class="settings-card">
+  <div><strong>Messages</strong><small>Updates and rewards</small></div>
+  <button class="primary-btn" onclick="showProfile()">Open</button>
+</div>
 
     <button class="secondary-btn" style="width:100%;margin-top:6px" onclick="logoutUser()">Log out</button>
   </main>
@@ -717,9 +721,6 @@ function addNotification() {
 function showProfile() {
   dashboard.classList.add('hidden');
   document.getElementById('profileScreen').classList.remove('hidden');
-  addNotification();
-  clearInterval(notificationTimer);
-  notificationTimer = setInterval(addNotification, 6000);
   window.scrollTo(0, 0);
 }
 
@@ -1515,7 +1516,7 @@ function doCheckIn() {
   recordMyfinReward(reward);
   localStorage.setItem('myfinCheckin', JSON.stringify({ last: todayString(), streak: data.streak + 1 }));
   renderCheckin();
-  renderHomeBalance();
+  renderHomeBalance();addMessage('🔥', 'Daily check-in: you earned ' + reward + ' points.');
   alert('Check-in complete! You earned ' + reward + ' points 🎉');
 }
 
@@ -1538,6 +1539,45 @@ showDashboard = function () {
   renderGreeting();
 };
 
+/* INBOX */
+function getInbox() {
+  try { return JSON.parse(localStorage.getItem('myfinInbox') || '[]'); }
+  catch (e) { return []; }
+}
+
+function addMessage(icon, text) {
+  const list = getInbox();
+  list.unshift({ icon: icon, text: text, time: new Date().toLocaleString('en-NG') });
+  localStorage.setItem('myfinInbox', JSON.stringify(list.slice(0, 30)));
+}
+
+function renderInbox() {
+  const box = document.getElementById('notificationList');
+  const list = getInbox();
+  box.innerHTML = '';
+  if (!list.length) { box.textContent = 'No notifications yet.'; return; }
+  list.forEach(function (m) {
+    const row = document.createElement('div');
+    row.className = 'wallet-transaction';
+    const wrap = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.style.color = 'white';
+    strong.textContent = m.icon + ' ' + m.text;
+    const small = document.createElement('small');
+    small.textContent = m.time;
+    wrap.appendChild(strong);
+    wrap.appendChild(small);
+    row.appendChild(wrap);
+    box.appendChild(row);
+  });
+}
+
+const originalShowProfile = showProfile;
+showProfile = function () {
+  document.getElementById('settingsScreen').classList.add('hidden');
+  originalShowProfile();
+  renderInbox();
+};
 
 /* RUN ON PAGE LOAD */
 renderDailyTasks();
